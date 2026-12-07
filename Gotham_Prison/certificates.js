@@ -1,19 +1,19 @@
-const MICHAEL_CERTIFICATE_CODE='BLKG-519-VASQZ';
+﻿const MICHAEL_CERTIFICATE_CODE='BLKG-519-VASQZ';
 const CERTIFICATE_STORAGE_KEY='gotham.medical.michael-certificate.v1';
 const deathCertificates={
   'BLKG-519-VASQZ':{
     hospital:'黑門監獄附設醫院',name:'麥可．華斯基',sex:'男',age:'28 歲',birth:'1990 年 01 月 27 日',
-    death:'2018 年 03 月 05 日',location:'黑門監獄，經緊急處置後送至 黑門監獄附設醫院',
+    death:'2018 年 02 月 19 日',location:'黑門監獄，經緊急處置後送至 黑門監獄附設醫院',
     cause:'急性食物過敏反應引發過敏性休克。',
     statement:'茲證明上列病患於黑門監獄內發生急性食物過敏，經發現時已無生命跡象，緊急送往本院搶救後宣告不治身亡。死亡原因如上所載。',
-    institution:'黑門監獄附設醫院',doctor:'阿黛爾．史特蘭奇',issued:'2018 年 03 月 05 日',
+    institution:'黑門監獄附設醫院',doctor:'阿黛爾．史特蘭奇',issued:'2018 年 02 月 19 日',
     note:'死因初查無異常。'
   },
   'ARKH-593-KROLL':{
     hospital:'阿卡漢療養院',name:'亞曼德．克羅爾',sex:'男',age:'53 歲',birth:'1964年11月8日',
-    death:'2018 年 03 月 13 日',location:'阿卡漢療養院',cause:'阿卡漢爆炸。',
+    death:'2018 年 02 月 27 日',location:'阿卡漢療養院',cause:'阿卡漢爆炸。',
     statement:'茲證明上列病患已於上述日期死亡，死亡原因如上所載。',
-    institution:'阿卡漢療養院',doctor:'阿黛爾．史特蘭奇',issued:'2018 年 03 月 13 日',
+    institution:'阿卡漢療養院',doctor:'阿黛爾．史特蘭奇',issued:'2018 年 02 月 27 日',
     note:'死因初查無異常。'
   }
 };

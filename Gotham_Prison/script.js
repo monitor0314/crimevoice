@@ -1,4 +1,4 @@
-
+﻿
 const modal=document.getElementById('modal');
 const modalBody=document.getElementById('modalBody');
 
@@ -191,7 +191,7 @@ doc320:`
 <h2>哥譚市公務人員懲處處分通知單</h2>
 <div class="meta-box">
 發文字號： 監警 甲字第ARKH-320-PUNIS號<br>
-發文日期： 2018 年 3 月 20 日<br>
+發文日期： 2018 年 3 月 6 日<br>
 密等及解密條件或保密期限： 普通<br>
 附件： 懲處事證與調查紀錄表乙份
 </div></div>

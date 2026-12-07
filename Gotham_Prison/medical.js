@@ -1,4 +1,4 @@
-/* Medical records use a separate lookup and never enter the prison file map. */
+﻿/* Medical records use a separate lookup and never enter the prison file map. */
 const medicalAliases = {
   'ARKH-318-NYGMA':['愛德華尼格瑪','尼格瑪','謎語人'],
   'ARKH-426-ISLEY':['帕蜜拉艾斯利','潘蜜拉艾斯利','帕蜜拉','潘蜜拉','艾斯利','毒藤女'],
@@ -7,7 +7,7 @@ const medicalAliases = {
   'ARKH-185-THMPS':['賈斯廷湯普森','賈斯廷','湯普森'],
   'ARKH-249-BURKS':['諾蘭布魯克斯','諾蘭','布魯克斯'],
   'ARKH-302-JACBS':['桑德爾雅各斯','桑德爾','雅各斯'],
-  'ARKH-417-HYUIC':['賽繆爾馬什','賽謬爾馬什','賽繆爾','賽謬爾','馬什'],
+  'ARKH-427-HYUIC':['賽繆爾馬什','賽謬爾馬什','賽繆爾','賽謬爾','馬什'],
   'ARKH-273-JCWTB':['傑克懷特','傑克','懷特','小丑'],
   'ARKH-379-HLNQN':['哈琳昆澤','哈莉奎茵','哈琳','昆澤','哈莉','奎茵'],
   'ELSF-508-ELICT':['艾琳卡特','艾琳'],

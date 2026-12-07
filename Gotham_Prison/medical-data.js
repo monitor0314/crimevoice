@@ -1,4 +1,4 @@
-// Generated from the twelve source medical documents; handwritten notes excluded.
+﻿// Generated from the twelve source medical documents; handwritten notes excluded.
 const medicalRecords = {
   "ARKH-318-NYGMA": {
     "code": "ARKH-318-NYGMA",
@@ -945,7 +945,7 @@ const medicalRecords = {
           "black": false
         },
         {
-          "text": "於2018/2/10由黑門監獄轉入。",
+          "text": "於2018/1/27由黑門監獄轉入。",
           "bold": false,
           "black": false
         }
@@ -1046,7 +1046,7 @@ const medicalRecords = {
         "kind": "paragraph",
         "runs": [
           {
-            "text": "因物質使用於2018/2/10由黑門監獄轉入。",
+            "text": "因物質使用於2018/1/27由黑門監獄轉入。",
             "bold": false,
             "black": false
           }
@@ -1181,7 +1181,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "2018 年 03 月 13 日",
+            "text": "2018 年 02 月 27 日",
             "bold": false,
             "black": false
           }
@@ -1738,7 +1738,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：黑門監獄 (2018/03/13)",
+            "text": "：黑門監獄 (2018/02/27)",
             "bold": false,
             "black": false
           }
@@ -1973,7 +1973,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：2018 年 03 月 13 日",
+            "text": "：2018 年 02 月 27 日",
             "bold": false,
             "black": false
           }
@@ -2119,7 +2119,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：黑門監獄 (2018/03/13)",
+            "text": "：黑門監獄 (2018/02/27)",
             "bold": false,
             "black": false
           }
@@ -2354,7 +2354,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：2018 年 03 月 13 日",
+            "text": "：2018 年 02 月 27 日",
             "bold": false,
             "black": false
           }
@@ -2500,7 +2500,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：黑門監獄 (2018/03/13)",
+            "text": "：黑門監獄 (2018/02/27)",
             "bold": false,
             "black": false
           }
@@ -2735,7 +2735,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：2018 年 03 月 03 日",
+            "text": "：2018 年 02 月 27 日",
             "bold": false,
             "black": false
           }
@@ -2767,8 +2767,8 @@ const medicalRecords = {
       "精神醫療與臨床實驗卷宗"
     ]
   },
-  "ARKH-417-HYUIC": {
-    "code": "ARKH-417-HYUIC",
+  "ARKH-427-HYUIC": {
+    "code": "ARKH-427-HYUIC",
     "name": "賽繆爾‧馬什",
     "previewHeading": "入院原因／收容背景",
     "preview": {
@@ -2826,7 +2826,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "ARKH-417-HYUIC    ",
+            "text": "ARKH-427-HYUIC    ",
             "bold": false,
             "black": false
           },
@@ -2881,7 +2881,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "黑門監獄(2018/03/13)",
+            "text": "黑門監獄(2018/02/27)",
             "bold": false,
             "black": false
           }
@@ -3136,7 +3136,7 @@ const medicalRecords = {
             "black": false
           },
           {
-            "text": "：2018 年 03 月 13 日",
+            "text": "：2018 年 02 月 27 日",
             "bold": false,
             "black": false
           }
