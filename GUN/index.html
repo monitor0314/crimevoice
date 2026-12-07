@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>侵入模組</title>
+<style>
+html,body{margin:0;background:black;overflow:hidden;touch-action:none}
+canvas{display:block;margin:auto}
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.85);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  font-family:system-ui;
+  z-index:10
+}
+button{margin-top:16px;padding:8px 24px;font-size:16px}
+.centerText{
+  position:fixed;inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  color:white;
+  z-index:9
+}
+#bossHP{
+  position:fixed;
+  top:10px;right:10px;
+  color:#00ff66;
+  font-size:16px;
+  display:none
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="intro" class="overlay">
+  <div>即將入侵手機，請破解對方防火牆。</div>
+  <button id="introBtn">確定</button>
+</div>
+
+<div id="fail" class="overlay" style="display:none">
+  <div>CONNECTION LOST</div>
+  <button id="restartBtn">重新開始</button>
+</div>
+
+<div id="success" class="overlay" style="display:none">
+  <div>入侵成功</div>
+  <button id="successBtn">確定</button>
+</div>
+
+<div id="stageText" class="centerText" style="display:none"></div>
+<div id="countdown" class="centerText" style="display:none"></div>
+<div id="bossHP"></div>
+
+<script>
+const W=390,H=844;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+canvas.width=W;canvas.height=H;
+
+let bullets=[],enemyBullets=[],enemies=[],particles=[];
+let level=1,frame=0,running=false,alive=true,inputEnabled=false;
+let boss=null;
+
+const player={x:195,y:650,r:10};
+
+/* ===== 輸入 ===== */
+let dragging=false;
+function setPos(x,y){
+  if(!inputEnabled)return;
+  player.x=Math.max(20,Math.min(W-20,x));
+  player.y=Math.max(20,Math.min(H-20,y));
+}
+canvas.addEventListener("mousedown",e=>{dragging=true;setPos(e.offsetX,e.offsetY)});
+canvas.addEventListener("mousemove",e=>dragging&&setPos(e.offsetX,e.offsetY));
+window.addEventListener("mouseup",()=>dragging=false);
+canvas.addEventListener("touchstart",e=>setPos(e.touches[0].clientX,e.touches[0].clientY),{passive:false});
+canvas.addEventListener("touchmove",e=>setPos(e.touches[0].clientX,e.touches[0].clientY),{passive:false});
+
+/* ===== 繪製 ===== */
+function drawPlayer(){
+  ctx.save();ctx.translate(player.x,player.y);
+  ctx.fillStyle="#00ff66";
+  ctx.beginPath();
+  ctx.moveTo(0,-22);ctx.lineTo(14,18);ctx.lineTo(0,8);ctx.lineTo(-14,18);
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+function drawEnemy(e){
+  ctx.save();ctx.translate(e.x,e.y);
+  ctx.fillStyle="#ff3344";
+  ctx.beginPath();
+  ctx.moveTo(0,20);ctx.lineTo(16,-8);ctx.lineTo(0,-20);ctx.lineTo(-16,-8);
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+function drawBoss(){
+  if(!boss) return;
+  ctx.save();ctx.translate(boss.x,boss.y);
+  ctx.fillStyle="#ff4444";
+  ctx.beginPath();
+  ctx.moveTo(0,-60);
+  ctx.lineTo(40,60);
+  ctx.lineTo(15,20);
+  ctx.lineTo(-15,20);
+  ctx.lineTo(-40,60);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ===== 生成 ===== */
+function spawnEnemies(){
+  enemies=[];
+  const c=level+2;
+  for(let i=0;i<c;i++){
+    enemies.push({
+      x:(i+1)*W/(c+1),
+      y:120,
+      vx:(1.5+level*0.4)*(Math.random()>0.5?1:-1),
+      hp:3+level
+    });
+  }
+}
+function spawnBoss(){
+  boss={x:W/2,y:140,hp:200,cooldown:0};
+  document.getElementById("bossHP").style.display="block";
+}
+
+/* ===== 特效 ===== */
+function explode(x,y){
+  for(let i=0;i<14;i++){
+    particles.push({
+      x,y,
+      vx:(Math.random()-0.5)*4,
+      vy:(Math.random()-0.5)*4,
+      life:30
+    });
+  }
+}
+
+/* ===== 流程 ===== */
+function showStageText(text,after){
+  const el=document.getElementById("stageText");
+  el.textContent=text;el.style.display="flex";
+  setTimeout(()=>{el.style.display="none";startCountdown(after)},1000);
+}
+function startCountdown(after){
+  const el=document.getElementById("countdown");
+  let n=3;el.style.display="flex";el.textContent=n;
+  const i=setInterval(()=>{
+    n--;
+    if(n===0){clearInterval(i);el.style.display="none";running=true;inputEnabled=true;after();}
+    else el.textContent=n;
+  },1000);
+}
+
+function resetGame(){
+  bullets=[];enemyBullets=[];particles=[];
+  enemies=[];boss=null;
+  level=1;frame=0;
+  alive=true;running=false;inputEnabled=false;
+  document.getElementById("bossHP").style.display="none";
+}
+
+/* ===== UI ===== */
+introBtn.onclick=()=>{
+  intro.style.display="none";
+  resetGame();
+  showStageText("第一關",spawnEnemies);
+};
+restartBtn.onclick=()=>{
+  fail.style.display="none";
+  resetGame();
+  showStageText("第一關",spawnEnemies);
+};
+successBtn.onclick=()=>location.href="https://monitor0314.github.io/crimevoice/Gotham_Prison/index.html";
+
+/* ===== 主邏輯 ===== */
+function update(){
+  if(!running||!alive)return;
+  frame++;
+
+  if(frame%6===0)bullets.push({x:player.x,y:player.y,vy:-9});
+
+  enemies.forEach(e=>{
+    e.x+=e.vx;
+    if(e.x<30||e.x>W-30)e.vx*=-1;
+    if(frame%(50-level*5)===0){
+      enemyBullets.push({x:e.x,y:e.y,vx:(player.x-e.x)/90,vy:4+level});
+    }
+  });
+
+  if(boss){
+    boss.x+=(player.x-boss.x)*0.02;
+    boss.cooldown++;
+    if(boss.cooldown>=40){ // 每0.1秒發一次扇形彈幕（60fps -> 6幀）
+      boss.cooldown=0;
+      for(let a=-0.6;a<=0.6;a+=0.2){
+        enemyBullets.push({x:boss.x,y:boss.y,vx:Math.sin(a)*4,vy:Math.cos(a)*4+2});
+      }
+    }
+    bossHP.textContent="BOSS HP : "+boss.hp;
+  }
+
+  bullets.forEach(b=>b.y+=b.vy);
+  enemyBullets.forEach(b=>{b.x+=b.vx;b.y+=b.vy});
+
+  bullets.forEach(b=>{
+    enemies.forEach(e=>{
+      if(Math.abs(b.x-e.x)<18&&Math.abs(b.y-e.y)<18){
+        e.hp--;b.y=-999;
+        if(e.hp<=0)explode(e.x,e.y);
+      }
+    });
+    if(boss && Math.abs(b.x-boss.x)<50 && Math.abs(b.y-boss.y)<60){
+      boss.hp--;b.y=-999;explode(boss.x,boss.y);
+      if(boss.hp<=0){
+        running=false;inputEnabled=false;
+        bossHP.style.display="none";
+        success.style.display="flex";
+      }
+    }
+  });
+
+  enemies=enemies.filter(e=>e.hp>0);
+
+  enemyBullets.forEach(b=>{
+    if(Math.hypot(b.x-player.x,b.y-player.y)<player.r){
+      alive=false;running=false;inputEnabled=false;
+      fail.style.display="flex";
+    }
+  });
+
+  if(!boss && enemies.length===0){
+    running=false;inputEnabled=false;
+    level++;
+    if(level===4){
+      showStageText("第四關",spawnBoss);
+    }else{
+      showStageText(level===2?"第二關":"第三關",spawnEnemies);
+    }
+  }
+
+  particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});
+  particles=particles.filter(p=>p.life>0);
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawPlayer();
+  enemies.forEach(drawEnemy);
+  if(boss)drawBoss();
+
+  ctx.fillStyle="#00ff66";
+  bullets.forEach(b=>ctx.fillRect(b.x-2,b.y-10,4,10));
+
+  ctx.fillStyle="red";
+  enemyBullets.forEach(b=>{
+    ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill();
+  });
+
+  ctx.fillStyle="#ffaa00";
+  particles.forEach(p=>ctx.fillRect(p.x,p.y,2,2));
+}
+
+(function loop(){update();draw();requestAnimationFrame(loop);})();
+</script>
+</body>
+</html>
