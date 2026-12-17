@@ -53,11 +53,37 @@ function store(mode,value){return new Promise(resolve=>{
   }catch{db.close();resolve(null);}
  };
 });}
-async function api(path,method='GET'){
- const response=await fetch(endpoint()+path,{method,mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(60000)});
- let value;try{value=await response.json();}catch{throw Error('更新服務回傳格式異常');}
- if(!response.ok)throw Error(value.error||'共用更新暫時無法使用（'+response.status+'）');
- return value;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function api(path,method='GET',options={}){
+ const base=endpoint();
+ const attempts=options.attempts||1;
+ for(let attempt=1;attempt<=attempts;attempt++){
+  let failure;
+  try{
+   const response=await fetch(base+path,{method,mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(90000)});
+   let value;
+   try{value=await response.json();}catch(error){
+    if(error.name==='TimeoutError'||error.name==='AbortError')throw error;
+    const invalid=new Error('更新服務回傳格式異常（HTTP '+response.status+'）');
+    invalid.retryable=[429,502,503,504].includes(response.status);throw invalid;
+   }
+   if(!response.ok){
+    const rejected=new Error(value.error||'共用更新暫時無法使用（'+response.status+'）');
+    rejected.retryable=value.retryable===true||(value.retryable!==false&&[429,502,503,504].includes(response.status));
+    rejected.retryAfter=value.retryAfter;throw rejected;
+   }
+   return value;
+  }catch(error){
+   failure=error;
+   if(error.name==='TimeoutError'||error.name==='AbortError'){
+    failure=new Error('更新請求超時');failure.retryable=true;
+   }else if(error instanceof TypeError){failure=new Error('暫時無法連接更新服務');failure.retryable=true;}
+  }
+  if(!failure.retryable||attempt===attempts)throw failure;
+  const seconds=Math.min(60,Math.max(attempt===1?3:10,Number(failure.retryAfter)||0));
+  options.progress?.((options.label||'更新')+'：'+failure.message+'，'+seconds+' 秒後重試（'+(attempt+1)+' / '+attempts+'）');
+  await pause(seconds*1000);
+ }
 }
 async function latest(){return api('/latest');}
 async function loadShared(current,progress,known){
@@ -73,15 +99,17 @@ async function loadShared(current,progress,known){
 }
 async function synchronize(current,progress){
  progress('正在確認 Google 文件版本…');
- const job=await api('/update/start','POST');
+ const job=await api('/update/start','POST',{attempts:3,progress,label:'確認文件版本'});
  if(job.unchanged)return loadShared(current,progress,job.manifest);
- let cursor=0,done=0,failure=null;
- const download=async()=>{
-  while(!failure&&cursor<job.tabs.length){const tab=job.tabs[cursor++];
-   try{await api('/update/tab?session='+job.session+'&tab='+encodeURIComponent(tab.id),'POST');done++;progress('正在建立共用版本：'+done+' / '+job.tabs.length);}catch(error){failure=error;}
-  }
- };
- await Promise.all(Array.from({length:Math.min(3,job.tabs.length)},download));if(failure)throw failure;
+ let done=0;
+ for(const tab of job.tabs){
+  const label='分頁「'+tab.title+'」（'+(done+1)+' / '+job.tabs.length+'）';
+  progress('正在下載'+label+'…');
+  try{await api('/update/tab?session='+job.session+'&tab='+encodeURIComponent(tab.id),'POST',{attempts:3,progress,label});}
+  catch(error){throw new Error(label+'更新失敗：'+error.message);}
+  done++;progress('正在建立共用版本：'+done+' / '+job.tabs.length);
+  if(done<job.tabs.length)await pause(500);
+ }
  progress('正在核對並發布共用版本…');
  const manifest=await api('/update/commit?session='+job.session,'POST');
  return loadShared(current,progress,manifest);
