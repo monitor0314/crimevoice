@@ -11,11 +11,18 @@ function metadata(source){
  const match=/DOCS_modelChunk\s*=\s*(?=\{)/.exec(source);
  if(!match)throw Error('無法讀取 Google 文件分頁；請確認文件允許直接檢視');
  const model=jsonObjectAt(source,match.index+match[0].length);
- if(!Array.isArray(model.chunk)||model.revision==null)throw Error('Google 分頁格式已改變，保留保存版');
+ // Google supports both the original chunk array and the newer parts/commands envelope.
+ // Flatten only explicit command arrays, in their original order; unknown data still fails closed.
+ let commands;
+ if(Array.isArray(model.chunk))commands=model.chunk;
+ else if(Array.isArray(model.parts)&&model.parts.every(part=>part&&Array.isArray(part.commands))) {
+  commands=model.parts.flatMap(part=>part.commands);
+ }
+ if(!commands||model.revision==null)throw Error('Google 分頁格式已改變，保留保存版');
  const tree=[];
  const siblings=path=>{let list=tree;for(const i of path){if(!Number.isInteger(i)||!list[i])throw Error('分頁階層異常');list=list[i].children;}return list;};
  const properties=list=>{const p=new Map();for(let i=0;i<list.length;i+=2)p.set(list[i],list[i+1]);return p;};
- for(const command of model.chunk){
+ for(const command of commands){
   const d=command.d;
   if(command.ty==='mkch')tree.push({id:'t.0',title:properties(d[0]).get(1),children:[]});
   else if(command.ty==='ac'){
