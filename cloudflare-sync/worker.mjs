@@ -2,15 +2,34 @@ import {metadata} from './metadata.mjs';
 const DOC_ID='1-bpUffM-E0xer3zJYCAzfvA_fMUtJp3ps65N8FqDdsM';
 const ORIGIN='https://monitor0314.github.io';
 const uuid=value=>/^[a-f0-9-]{36}$/.test(value||'');
+function sourceError(message,code,retryable=false,retryAfter=0){
+ const error=new Error(message);Object.assign(error,{code,retryable,retryAfter});return error;
+}
 async function google(tab){
  const url=new URL('https://docs.google.com/document/d/'+DOC_ID+(tab?'/export':'/edit'));
  if(tab){url.searchParams.set('format','html');url.searchParams.set('tab',tab);}
  url.searchParams.set('_',Date.now());
- const response=await fetch(url,{headers:{Accept:'text/html','Cache-Control':'no-cache'},redirect:'follow',signal:AbortSignal.timeout(25000)});
- if(!response.ok||new URL(response.url).hostname==='accounts.google.com'||!(response.headers.get('Content-Type')||'').includes('text/html'))throw Error('無法讀取 Google 文件，請確認仍允許直接檢視');
- const text=await response.text();
- if(tab&&!/<body\b[^>]*class=["'][^"']*\bdoc-content\b/i.test(text))throw Error('Google 分頁格式異常，保留原共用版本');
- return text;
+ try{
+  const response=await fetch(url,{headers:{Accept:'text/html','Cache-Control':'no-cache'},redirect:'follow',signal:AbortSignal.timeout(tab?45000:25000)});
+  if(new URL(response.url).hostname==='accounts.google.com')throw sourceError('Google 文件要求登入，請確認分享權限。','GOOGLE_LOGIN');
+  if(!response.ok){
+   const status=response.status;
+   const raw=response.headers.get('Retry-After');
+   const delay=raw?(/^\d+$/.test(raw)?Number(raw):Math.ceil((Date.parse(raw)-Date.now())/1000)):0;
+   const retryAfter=Math.min(60,Math.max(status===429?15:2,Number.isFinite(delay)?delay:0));
+   if(status===429||status===408||status>=500)throw sourceError('Google 暫時無法提供文件（HTTP '+status+'），請稍後再試。','GOOGLE_BUSY',true,retryAfter);
+   if(status===401||status===403)throw sourceError('Google 拒絕這次讀取（HTTP '+status+'）；若持續發生，請確認分享權限。','GOOGLE_ACCESS');
+   throw sourceError('Google 文件讀取失敗（HTTP '+status+'）。','GOOGLE_HTTP');
+  }
+  if(!(response.headers.get('Content-Type')||'').includes('text/html'))throw sourceError('Google 回傳的文件格式不符，保留原共用版本。','GOOGLE_FORMAT');
+  const text=await response.text();
+  if(tab&&!/<body\b[^>]*class=["'][^"']*\bdoc-content\b/i.test(text))throw sourceError('Google 分頁格式異常，保留原共用版本。','GOOGLE_FORMAT');
+  return text;
+ }catch(error){
+  if(typeof error.code==='string'&&error.code.startsWith('GOOGLE_'))throw error;
+  if(error.name==='TimeoutError'||error.name==='AbortError')throw sourceError('Google 文件下載超時，請稍後再試。','GOOGLE_TIMEOUT',true,3);
+  throw sourceError('暫時無法連接 Google 文件，請稍後再試。','GOOGLE_NETWORK',true,3);
+ }
 }
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get('Origin');
@@ -67,5 +86,5 @@ export default {async fetch(request,env){
    return json(manifest);
   }
   return json({error:'Not found'},404);
- }catch(error){return json({error:error.message||'共用更新失敗，請稍後重試'},503);}
+ }catch(error){return json({error:error.message||'共用更新失敗，請稍後重試',code:error.code||'UPDATE_FAILED',retryable:error.retryable===true,retryAfter:error.retryAfter||0},503);}
 }};
