@@ -10,7 +10,7 @@ window.SCENES={
  tableHotspot:{x:.835,y:.50,width:.15,height:.075},
  tableEye:{x:.94,y:.526},
  objective:'你確保了逃脫路線，也注意到了一旦檔案室燃燒，獄警都會立刻撤離，現在你可以將這兩個資訊告訴雙面人了。',
- sideObjective:'有個富家少爺是來視察監獄情形的，他可能也會想看到這個資料，你或許可以用你已經確保的路線資料換到一筆錢。\n但這份資料畢竟是機密，不應該被外流。接下來是你的選擇了。',
+ sideObjective:'有個富家少爺是來視察監獄情形的，他可能也會想看到這個資料，你或許可以用你已經確保的路線資料換到一筆錢。\n但這份資料畢竟是機密，不應該被外流。\n\n接下來是你的選擇了。',
  documentText:'檔案室文件眾多，資料不易保存，需常時警備，加強巡邏，如檔案室起火，會即刻啟動撤離計畫',
  // Notices in encounter order. floor 0 = second floor; heading 0/1/2/3 = north/east/south/west.
  bulletinRight:'assets/scenes/right bulletin.webp',

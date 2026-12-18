@@ -2,9 +2,9 @@
 const $=id=>document.getElementById(id);
 const cache=[];window.GameStartup={started:false,images:cache};
 const pages=[
- {title:'點箭頭，探索走廊',text:'用手指點紅色箭頭，就能前進、左轉或右轉。向下的箭頭可以往回走。',art:'<img class="tutorial-screenshot" src="assets/tutorial/movement.webp" alt="前後左右四個箭頭的遊戲畫面">'},
- {title:'留意牆上的告示',text:'牆上偶爾會有告示，注意查看。點一下眼睛圖示，就能閱讀內容。',art:'<div class="tutorial-notice"><img src="assets/scenes/1010.webp" alt=""><img src="assets/scenes/right bulletin.webp" alt=""><svg class="tutorial-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>'},
- {title:'避開監視器',text:'若踩進監視器格子，就會被發現。按「從本樓層重新開始」，即可回到該樓層初始點重新探查。',art:'<img class="tutorial-camera" src="assets/icons/camera-map.png" alt="">'}
+ {title:'點箭頭，探索走廊',text:'點擊紅色箭頭，\n就能前進、左轉、右轉或後退',art:'<img class="tutorial-screenshot" src="assets/tutorial/movement.webp" alt="前後左右四個箭頭的遊戲畫面">'},
+ {title:'留意牆上的告示',text:'牆上偶爾會有告示，注意查看；\n點一下眼睛圖示即可閱讀內容。',art:'<div class="tutorial-notice"><img src="assets/scenes/1010.webp" alt=""><img src="assets/scenes/right bulletin.webp" alt=""><svg class="tutorial-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>'},
+ {title:'避開監視器',text:'若踩進監視器格子將會被發現，\n按「從本樓層重新開始」，\n即可回到該樓層初始點重新探查。',art:'<img class="tutorial-camera" src="assets/icons/camera-map.png" alt="">'}
 ];
 let page=0;
 function showPage(){const item=pages[page];$('tutorial-step').textContent=(page+1)+' / '+pages.length;$('tutorial-copy').textContent=item.text;$('tutorial-art').innerHTML=item.art;$('tutorial-art').classList.toggle('movement-example',page===0);$('tutorial-prev').hidden=page===0;$('tutorial-next').textContent=page===pages.length-1?'開始探查':'下一頁';$('tutorial-next').focus();}
