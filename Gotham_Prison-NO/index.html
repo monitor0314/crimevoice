@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>黑門監獄</title>
+
+<link rel="stylesheet" href="style.css?v=nexus-10">
+</head>
+<body>
+
+<div class="login-lock" id="loginLock">
+  <section class="login-panel" aria-labelledby="loginTitle">
+    <div class="login-seal" aria-hidden="true">BG</div>
+    <div class="login-heading">
+      <h1 id="loginTitle">BLACKGATE PENITENTIARY</h1>
+      <p>黑門監獄・終端身分驗證</p>
+    </div>
+    <div class="login-form">
+      <label for="loginAccount">帳號</label>
+      <input id="loginAccount" type="text" readonly tabindex="-1" autocomplete="off">
+      <label for="loginPassword">密碼</label>
+      <input id="loginPassword" type="password" readonly tabindex="-1" autocomplete="off">
+    </div>
+    <p class="login-status" id="loginStatus" role="status">正在連線至黑門監獄…</p>
+    <div class="login-progress" aria-hidden="true"></div>
+    <button type="button" class="login-submit" id="reconnectButton" hidden>重新連線</button>
+  </section>
+</div>
+
+<div class="desktop" inert>
+  <button type="button" class="icon" onclick="querySystemGate()">
+    <img src="images/query.png" alt="">
+    <span>高譚監獄綜合系統</span>
+  </button>
+
+  <button type="button" class="icon medical-icon" onclick="querySystemGate('medical')">
+    <img src="images/query2.png" alt="">
+    <span>高譚醫療系統</span>
+  </button>
+
+  <div class="session-box" id="sessionBox">
+    <div id="welcomeText">歡迎你</div>
+    <button type="button" class="logout-btn" id="logoutButton">登出</button>
+  </div>
+</div>
+
+<div class="logout-dialog" id="logoutDialog" aria-hidden="true">
+  <div class="logout-dialog-box" role="dialog" aria-modal="true" aria-labelledby="logoutMessage">
+    <p id="logoutMessage">用完電腦請隨手登出系統，確認登出嗎？</p>
+    <div class="logout-actions">
+      <button type="button" id="confirmLogout">確認</button>
+      <button type="button" id="cancelLogout">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalBody"></div>
+</div>
+
+<script src="medical-data.js"></script>
+<script src="script.js?v=nexus-10"></script>
+<script src="prison-records.js"></script>
+<script src="medical.js"></script>
+<script src="certificates.js"></script>
+
+</body>
+</html>

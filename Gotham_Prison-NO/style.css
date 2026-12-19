@@ -1,0 +1,558 @@
+
+html,body{
+  margin:0;
+  height:100%;
+  overflow:hidden;
+  background:url('images/XP.jpg') no-repeat center/cover;
+  font-family:system-ui;
+}
+
+/* ===== 黑門監獄登入鎖定畫面 ===== */
+.login-lock{
+  position:fixed;
+  inset:0;
+  z-index:20000;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:24px;
+  box-sizing:border-box;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  color:#eaf2f7;
+  background:
+    radial-gradient(ellipse at 50% 15%, #102b3a, transparent 70%),
+    repeating-linear-gradient(0deg,transparent 0 3px,rgba(91,229,255,.045) 3px 4px), #050d15;
+}
+
+.login-lock.unlocked{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .45s ease,visibility .45s;
+}
+
+.login-panel{
+  flex-shrink:0;
+  margin-block:auto;
+  width:min(420px,100%);
+  padding:34px 36px 28px;
+  box-sizing:border-box;
+  background:#101820;
+  border:1px solid #36788a;
+  box-shadow:0 18px 60px rgba(0,0,0,.65),inset 0 0 0 3px #070b0e;
+}
+
+.login-seal{
+  width:76px;
+  height:76px;
+  margin:0 auto 18px;
+  display:grid;
+  place-items:center;
+  border:3px double #68e9ff;
+  border-radius:50%;
+  color:#8aeeff;
+  font-family:Georgia,serif;
+  font-size:25px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+.login-heading{text-align:center;margin-bottom:28px}
+.login-heading h1{margin:0;font:700 22px/1.25 Georgia,serif;letter-spacing:1.8px}
+.login-heading p{margin:8px 0 0;color:#9eacb5;font-size:13px;letter-spacing:1px}
+.login-form{display:flex;flex-direction:column}
+.login-form label{margin:0 0 6px;color:#c8d1d6;font-size:13px}
+.login-form input{
+  box-sizing:border-box;
+  width:100%;
+  height:42px;
+  margin:0 0 17px;
+  padding:0 12px;
+  border:1px solid #687985;
+  border-radius:2px;
+  outline:none;
+  background:#05090c;
+  color:#fff;
+  font:16px Consolas,monospace;
+  user-select:text;
+  -webkit-user-select:text;
+}
+.login-form input:focus{border-color:#d7e0e5;box-shadow:0 0 0 2px rgba(215,224,229,.12)}
+.login-submit{
+  height:43px;
+  border:1px solid #aab7bf;
+  background:#d7dde1;
+  color:#11181d;
+  font-weight:700;
+  cursor:pointer;
+}
+.login-submit:active{transform:translateY(1px)}
+
+@media (max-width:520px){
+  .login-lock{padding:16px}
+  .login-panel{padding:28px 22px 24px}
+  .login-heading h1{font-size:18px;letter-spacing:1.2px}
+}
+  
+.desktop{
+  box-sizing:border-box;
+  height:100%;
+  padding-top:2vh;
+  padding-left:0.5vw;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+/* ===== 目前登入者與登出 ===== */
+.session-box{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  min-width:210px;
+  padding:12px 14px;
+  box-sizing:border-box;
+  color:#fff;
+  background:rgba(0,34,76,.88);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 3px 10px rgba(0,0,0,.45);
+  text-align:right;
+  font-size:14px;
+  text-shadow:0 1px 2px #000;
+}
+
+.logout-btn{
+  margin-top:9px;
+  padding:4px 15px;
+  border:1px solid #fff;
+  border-radius:2px;
+  color:#fff;
+  background:#245da7;
+  cursor:pointer;
+}
+
+.logout-dialog{
+  position:fixed;
+  inset:0;
+  z-index:21000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  box-sizing:border-box;
+  background:rgba(0,0,0,.55);
+}
+.logout-dialog.active{display:flex}
+.logout-dialog-box{
+  width:min(390px,100%);
+  padding:24px;
+  box-sizing:border-box;
+  color:#111;
+  background:#ece9d8;
+  border:3px solid #245edb;
+  border-radius:7px 7px 2px 2px;
+  box-shadow:0 12px 35px rgba(0,0,0,.55);
+  text-align:center;
+}
+.logout-dialog-box p{margin:0 0 22px;line-height:1.6}
+.logout-actions{display:flex;justify-content:center;gap:12px}
+.logout-actions button{
+  min-width:76px;
+  padding:6px 15px;
+  border:1px solid #555;
+  background:#f5f5f1;
+  cursor:pointer;
+}
+
+@media (max-width:520px){
+  .session-box{right:10px;bottom:10px;min-width:190px}
+}
+  
+.icon{
+  border:0;
+  background:transparent;
+  font:inherit;
+  padding:0;
+  width:90px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+  color:white;
+  cursor:pointer;
+  text-shadow:0 2px 4px black;
+  user-select:none;
+}
+
+.icon img{
+  width:48px;
+  height:auto;
+  display:block;
+  margin-bottom:6px;
+}
+
+.icon span{
+  display:block;
+  width:100%;
+  word-break:break-all;
+}
+
+.close-btn{
+  position:sticky;
+  top:0;
+  z-index:3;
+  display:block;
+  width:44px;
+  height:44px;
+  margin:0 0 -44px auto;
+  border:0;
+  border-radius:4px;
+  background:rgba(0,0,0,.85);
+  font-size:22px;
+  color:#00e5ff;
+  cursor:pointer;
+  text-shadow:0 0 10px rgba(0,255,255,0.8);
+  transform-origin:top right;
+  transition:.2s;
+}
+
+.close-btn:hover{
+  transform:scale(1.2);
+}
+  
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:9999;
+}
+.modal.active{opacity:1;pointer-events:auto;}
+
+.modal-content{
+  box-sizing:border-box;
+  position:relative;
+  width:90%;
+  max-width:1100px;
+  max-height:90vh;
+  max-height:90dvh;
+  overscroll-behavior:contain;
+  overflow-x:hidden;
+  overflow-y:auto;
+  border-radius:8px;
+  color:white;
+}
+
+.document-bg{
+  background:url('images/XP.jpg') no-repeat center/cover;
+  position:relative;
+  padding:60px;
+}
+.document-bg::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+}
+.document{
+  position:relative;
+  z-index:2;
+  line-height:1.9;
+  font-size:16px;
+}
+.doc-header{
+  text-align:center;
+  padding:25px;
+  margin-bottom:40px;
+  border:1px solid rgba(255,255,255,0.4);
+  box-shadow:0 0 30px rgba(0,255,255,0.2);
+}
+.meta-box{
+  border:1px solid rgba(255,255,255,0.3);
+  padding:15px;
+  margin-top:10px;
+  font-size:14px;
+}
+
+/* ===== Discord-style spoiler chips===== */
+.redacted-group{
+  display:inline;
+  cursor:pointer;
+}
+
+/* 核心：每行背景分段塗抹 */
+.redacted-spoiler{
+  display:inline;
+  background:#000;
+  color:transparent;
+  border-radius:3px;
+  padding:0 4px;
+  user-select:none;
+  text-shadow:none;
+  -webkit-text-fill-color: transparent;
+
+  /* 關鍵：讓換行後每一行背景獨立複製 */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.redacted-spoiler::selection{
+  background:#000;
+  color:transparent;
+}
+
+/* 解鎖 */
+.redacted-group.revealed .redacted-spoiler{
+  background:none;
+  color:inherit;
+  -webkit-text-fill-color: currentColor;
+  user-select:text;
+}
+/* 權限提示框 */
+.auth-box{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#111;
+  color:#00e5ff;
+  padding:30px 50px;
+  border:1px solid #00e5ff;
+  z-index:10000;
+  text-align:center;
+  font-size:18px;
+  box-shadow:0 0 25px rgba(0,255,255,.5);
+}
+
+/* 密碼 */
+.pwd{
+  box-sizing:border-box;
+  min-width:0;
+  width:50px;height:50px;
+  padding:0;
+  border:1px solid #687985;
+  border-radius:3px;
+  font-size:24px;text-align:center;
+}
+.query-panel{padding:48px 16px 24px;text-align:center}
+.file-code,.code-group{display:flex;align-items:center;justify-content:center;gap:4px}
+.pwd:focus-visible{outline:2px solid #00e5ff;outline-offset:2px}
+#pwdConfirm{
+  display:block;margin:20px auto 0;
+  padding:6px 18px;
+  min-width:100px;
+  min-height:44px;
+}
+
+/* 手機與橫向小螢幕：保留桌面風格，讓內容可捲動、按鈕易於點選。 */
+@media (max-width:820px){
+  .login-lock,.logout-dialog{
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  }
+  .desktop{padding: max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left))}
+  .icon{width:100px;font-size:15px}
+  .icon img{width:56px}
+  .session-box{
+    right:max(12px,env(safe-area-inset-right));
+    bottom:max(12px,env(safe-area-inset-bottom));
+    max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  .login-form input,.login-submit,.logout-btn,.logout-actions button{min-height:44px}
+  .logout-btn,.logout-actions button{font-size:16px}
+  .modal{
+    box-sizing:border-box;
+    padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  }
+  .modal-content{width:100%;max-height:100%;background:rgba(5,12,20,.94)}
+  .query-panel{padding:44px 12px 20px}
+  .query-panel p{line-height:1.6}
+  .file-code{flex-direction:column;gap:12px}
+  .code-group{gap:6px;width:100%}
+  .code-separator{display:none}
+  .pwd{width:44px;height:48px;flex:0 1 44px}
+  .document-bg{padding:52px 16px 24px}
+  .document{overflow-wrap:anywhere}
+  .doc-header{padding:16px 10px;margin-bottom:24px}
+  .doc-header h2{font-size:20px}
+  .meta-box{padding:12px;text-align:left}
+  .auth-box{box-sizing:border-box;width:calc(100% - 32px);max-width:360px;padding:24px 16px}
+}
+
+@media (max-height:520px){
+  .login-lock{padding-block:12px}
+  .login-panel{padding-block:20px}
+  .login-seal{width:48px;height:48px;margin-bottom:12px}
+  .login-heading{margin-bottom:18px}
+  .logout-dialog{overflow-y:auto;align-items:flex-start}
+  .logout-dialog-box{margin-block:auto;flex-shrink:0}
+}
+
+/* Chrome / Edge / Safari */
+.modal-content::-webkit-scrollbar {
+  width: 10px;
+}
+
+.modal-content::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.6);
+  border-left: 1px solid rgba(0,255,255,0.2);
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(0,255,255,0.6),
+    rgba(0,150,255,0.6)
+  );
+  border-radius: 6px;
+  box-shadow: 0 0 8px rgba(0,255,255,0.6);
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(0,255,255,0.9),
+    rgba(0,150,255,0.9)
+  );
+}
+
+/* Firefox */
+.modal-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,255,255,0.7) rgba(0,0,0,0.6);
+}
+/* 禁止文字反白 */
+html,
+body,
+body * {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 圖片禁止拖曳 */
+/* Medical records reuse document-bg, document, doc-header and meta-box above. */
+.icon:focus-visible{outline:2px solid white;outline-offset:5px}
+.medical-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;padding-right:44px}
+.medical-scan-page{margin:24px 0}
+.medical-scan-viewport img{width:100%;height:auto}
+.medical-scan-viewport img:not([hidden]){display:block}
+.medical-toolbar button,.medical-password-actions button{min-height:44px;padding:6px 16px;border:1px solid rgba(255,255,255,.4);border-radius:3px;background:#111;color:white;font:inherit;cursor:pointer}
+#medicalContent p{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.medical-metadata{text-align:left;overflow-wrap:anywhere}
+.medical-identity-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:baseline;margin-bottom:12px}
+.medical-identity-0{text-align:left}
+.medical-identity-1{text-align:center;white-space:nowrap}
+.medical-identity-2{text-align:right}
+@media(max-width:620px){
+  .medical-identity-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  .medical-identity-1{grid-column:1 / -1;grid-row:2;text-align:left;white-space:normal}
+  .medical-identity-2{grid-column:2;grid-row:1}
+}
+.medical-metadata p,.medical-metadata h4{margin:8px 0;white-space:pre-wrap;font-size:inherit}
+.medical-metadata > :first-child{margin-top:0}
+.medical-metadata > :last-child{margin-bottom:0}
+#medicalContent h3{margin:28px 0 14px;font-size:20px}
+#medicalContent h4{margin:22px 0 10px;font-size:17px}
+#medicalArticle a{color:#00e5ff;text-decoration:underline;text-underline-offset:3px}
+#medicalArticle a:hover{color:white}
+.medical-redaction{display:inline-block;box-sizing:border-box;max-width:100%;width:var(--redaction-width,auto);min-width:40px;min-height:26px;border:0;border-radius:3px;padding:0;background:#000;color:transparent;font-size:0;vertical-align:middle;cursor:pointer}
+.medical-redaction.long{display:block;width:100%;min-height:150px;margin:12px 0;background:#000}
+.medical-redaction:focus-visible{outline:2px solid #00e5ff;outline-offset:3px}
+.medical-lock{margin-top:30px}
+.medical-objective{margin-top:32px;padding:18px 22px;border:1px solid rgba(0,229,255,.55);background:rgba(0,0,0,.65);color:#fff}
+.medical-objective h3{margin:0 0 12px;font-size:18px;color:#00e5ff}
+.medical-objective p{display:flex;gap:12px;margin:0;line-height:1.9;overflow-wrap:anywhere}
+.medical-objective-check{flex-shrink:0;color:#00e5ff}
+.disciplinary-document h4{margin-bottom:12px}
+.disciplinary-dialogue{margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.4)}
+.disciplinary-archive-notice{margin:24px 0;text-align:center;line-height:1.9;overflow-wrap:anywhere}
+.disciplinary-archive-notice mark{padding:3px 6px;font-weight:700}
+.prisoner-document h3{margin:30px 0 14px;font-size:20px}
+.prisoner-document p{overflow-wrap:anywhere}
+.prisoner-table-wrap{overflow-x:auto;margin:18px 0;border:1px solid rgba(255,255,255,.3)}
+.prisoner-table-wrap table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.8}
+.prisoner-table-wrap th,.prisoner-table-wrap td{padding:12px 14px;text-align:left;vertical-align:top;border:1px solid rgba(255,255,255,.22);min-width:80px;overflow-wrap:anywhere}
+.prisoner-table-wrap th{background:rgba(0,229,255,.1);color:#b9f5ff}
+.prisoner-table-wrap tr:nth-child(even){background:rgba(255,255,255,.035)}
+.medical-lock h3{color:#ffcf70}
+.medical-lock .medical-redaction{min-height:250px}
+.source-omission{background:#000;color:#000;border-radius:3px;letter-spacing:0}
+.medical-revealed{background:#ffdc80;color:#17130a;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#medicalArticle .medical-revealed a{color:#004d62}
+#medicalArticle .medical-revealed a:hover{color:#002c38}
+.medical-password-dialog{box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:28px;border:1px solid #00e5ff;background:#111;color:white;box-shadow:0 0 25px rgba(0,255,255,.3)}
+.medical-password-dialog::backdrop{background:rgba(0,0,0,.65)}
+.medical-password-dialog h2{margin:0 0 20px;font-size:22px;color:#00e5ff}
+.medical-password-dialog p,.medical-password-dialog label{line-height:1.7;font-size:14px}
+.medical-password-dialog input{box-sizing:border-box;width:100%;min-height:46px;margin-top:10px;padding:10px;border:1px solid #687985;background:#05090c;color:white;font:18px system-ui;user-select:text;-webkit-user-select:text}
+.medical-password-actions{display:flex;justify-content:flex-end;gap:10px}
+.medical-password-error{color:#ff6b6b;min-height:24px}
+.certificate-document > p{white-space:pre-wrap;overflow-wrap:anywhere}
+.certificate-status{color:#ffdc80;line-height:1.7}
+.certificate-status:empty{display:none}
+.certificate-note{margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.4)}
+.certificate-note-heading{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.certificate-note-heading h3{margin:0}
+.certificate-note-heading button{padding:6px 16px;min-height:40px;border:1px solid #687985;background:#111;color:#00e5ff;border-radius:3px;font:inherit;cursor:pointer}
+.certificate-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.certificate-edit-time{font-size:13px;color:#a9bec7}
+.certificate-editor label{display:block;margin:18px 0 6px}
+.certificate-editor textarea{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #687985;border-radius:3px;background:#05090c;color:#fff;font:16px/1.6 system-ui;resize:vertical;user-select:text;-webkit-user-select:text}
+.certificate-editor textarea:focus-visible{outline:2px solid #00e5ff}
+.certificate-editor .medical-toolbar{margin-top:24px}
+@media(max-width:820px){
+  .medical-toolbar{gap:8px}
+  .medical-toolbar button{padding:6px 10px;font-size:14px}
+  #medicalContent h3{font-size:18px}
+}
+img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+
+
+
+.login-status{
+  min-height:1.5em;
+  margin:0 0 12px;
+  color:#8aeeff;
+  font-size:14px;
+  line-height:1.5;
+}
+.login-progress{height:3px;background:#284654;overflow:hidden}
+.login-progress::before{
+  content:"";
+  display:block;
+  width:100%;
+  height:100%;
+  background:#68e9ff;
+  transform:scaleX(0);
+  transform-origin:left;
+}
+.connecting .login-progress::before{animation:terminal-progress 420ms linear forwards}
+@keyframes terminal-progress{to{transform:scaleX(1)}}
+.login-submit{margin-top:16px;padding:0 16px;min-height:44px}
+#welcomeText{overflow-wrap:anywhere}
+
+@media(max-width:820px), (pointer:coarse){
+  .logout-actions,.medical-password-actions{flex-wrap:wrap}
+  .medical-password-dialog{max-height:calc(100% - 24px);overflow-y:auto;padding:18px}
+  .medical-toolbar button,.certificate-note-heading button{min-height:44px}
+  .prisoner-table-wrap th,.prisoner-table-wrap td{padding:8px;min-width:72px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .login-lock.unlocked{transition:none}
+  .connecting .login-progress::before{animation:none;transform:scaleX(1)}
+}
