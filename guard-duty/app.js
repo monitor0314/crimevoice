@@ -1,6 +1,6 @@
-(() => {
+﻿(() => {
   'use strict';
-  const KEY = 'guard_duty_16_v3';
+  const KEY = 'guard_duty_16_v4';
   const MESSAGE_DELAY = 1450;
   const people = {
     captain: { name: '組長', avatar: 'assets/captain.webp' },
@@ -17,24 +17,24 @@
     ['captain', '那好，我把你加進群組。']
   ];
   const intro = [
-    ['captain', '新來的，3月13號晚上，黑門監獄出了點狀況，當天的值班位置表不見了。'],
+    ['captain', '新來的，2月27號晚上，黑門監獄出了點狀況，當天的值班位置表不見了。'],
     ['captain', '我把當天負責值班的五名獄警都找來了，他們接下來會一個一個跟你們說證詞。'],
     ['captain', '我們已經可以確定，當天只有一人負責移交區，而且只有他在說謊，其餘四人說的都是真話。'],
-    ['Joseph', '13號既不是安妮負責移交區，也不是大衛負責移交區。'],
+    ['Joseph', '27號既不是安妮負責移交區，也不是大衛負責移交區。'],
     ['Anne', '約瑟夫和托爾說的話，要嘛都是真的，要嘛都是假的。'],
-    ['Thor', '13號負責移交區的人，是詹姆斯或大衛其中一個。'],
+    ['Thor', '27號負責移交區的人，是詹姆斯或大衛其中一個。'],
     ['James', '那天是約瑟夫或托爾負責移交區。'],
     ['David', '安妮和詹姆斯之中，只有一個人說真話。'],
-    ['captain', '請幫我查出，誰負責13號的移交區？']
+    ['captain', '請幫我查出，誰負責27號的移交區？']
   ];
   const $ = id => document.getElementById(id);
   const messages = $('messages'), input = $('answerInput');
   let timer;
-  const fresh = () => ({ version: 3, privateRevealed: 0, joined: false, revealed: 0, extra: [], finished: false, askedDays: [], datePhase: false, replyPending: false, pendingReplies: [], finishAfterReplies: false, choicesAfterReplies: false });
+  const fresh = () => ({ version: 4, privateRevealed: 0, joined: false, revealed: 0, extra: [], finished: false, askedDays: [], datePhase: false, replyPending: false, pendingReplies: [], finishAfterReplies: false, choicesAfterReplies: false });
   function load() {
     try {
       const x = JSON.parse(localStorage.getItem(KEY));
-      if (x && x.version === 3 && Number.isInteger(x.privateRevealed) && x.privateRevealed >= 0 && x.privateRevealed <= privateIntro.length && typeof x.joined === 'boolean' && Number.isInteger(x.revealed) && x.revealed >= 0 && x.revealed <= intro.length && Array.isArray(x.extra) && x.extra.every(m => people[m.who] && typeof m.text === 'string' && typeof m.time === 'string') && typeof x.finished === 'boolean' && Array.isArray(x.askedDays) && typeof x.datePhase === 'boolean' && typeof x.replyPending === 'boolean' && Array.isArray(x.pendingReplies) && typeof x.finishAfterReplies === 'boolean' && typeof x.choicesAfterReplies === 'boolean') return x;
+      if (x && x.version === 4 && Number.isInteger(x.privateRevealed) && x.privateRevealed >= 0 && x.privateRevealed <= privateIntro.length && typeof x.joined === 'boolean' && Number.isInteger(x.revealed) && x.revealed >= 0 && x.revealed <= intro.length && Array.isArray(x.extra) && x.extra.every(m => people[m.who] && typeof m.text === 'string' && typeof m.time === 'string') && typeof x.finished === 'boolean' && Array.isArray(x.askedDays) && typeof x.datePhase === 'boolean' && typeof x.replyPending === 'boolean' && Array.isArray(x.pendingReplies) && typeof x.finishAfterReplies === 'boolean' && typeof x.choicesAfterReplies === 'boolean') return x;
     } catch (_) {}
     return fresh();
   }
@@ -56,7 +56,7 @@
     const avatar = document.createElement('img'); avatar.className = 'avatar'; avatar.src = people.James.avatar; avatar.alt = '詹姆斯的頭貼';
     const body = document.createElement('div'); body.className = 'msg-body';
     const name = document.createElement('div'); name.className = 'sender'; name.textContent = people.James.name;
-    const photo = document.createElement('img'); photo.className = 'chat-photo'; photo.src = src; photo.alt = '10號當天監視器畫面';
+    const photo = document.createElement('img'); photo.className = 'chat-photo'; photo.src = src; photo.alt = '27號當天監視器畫面';
     const stamp = document.createElement('div'); stamp.className = 'stamp'; stamp.textContent = time;
     body.append(name, photo, stamp); row.append(avatar, body); messages.append(row);
   }
@@ -65,8 +65,8 @@
     if (!state.joined || !state.datePhase || state.finished || state.replyPending || state.revealed < intro.length) return;
     messages.querySelectorAll('.date-choices').forEach(el => el.remove());
     const wrap = document.createElement('div'); wrap.className = 'date-choices'; wrap.setAttribute('aria-label', '詢問詹姆斯值班日期');
-    [9, 10, 11, 12].filter(day => !state.askedDays.includes(day)).forEach(day => {
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = `2/${day}那天也是你負責這個位置嗎？`;
+    [26, 27, 28, 29].filter(day => !state.askedDays.includes(day)).forEach(day => {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = `1/${day}那天也是你負責這個位置嗎？`;
       button.addEventListener('click', () => askDate(day)); wrap.append(button);
     });
     if (wrap.childElementCount) messages.append(wrap);
@@ -75,13 +75,13 @@
     if (state.finished || state.replyPending || state.askedDays.includes(day)) return;
     state.askedDays.push(day);
     messages.querySelectorAll('.date-choices').forEach(el => el.remove());
-    extra('me', `2/${day}那天也是你負責這個位置嗎？`);
-    if (day === 10) {
+    extra('me', `1/${day}那天也是你負責這個位置嗎？`);
+    if (day === 27) {
       state.pendingReplies = [
         { who: 'James', text: '是我沒錯' },
         { who: 'James', text: '我記得就是那天將莫羅移至阿卡漢的，這事是艾森長官許可的。\n不過奇怪的是，莫羅這個名字在那天之前並不存在。' },
         { who: 'James', text: '', image: 'assets/NO.jpg' },
-        { who: 'James', text: '這是10號那天那個人出現的監視器畫面，其他的我就不知道了。' },
+        { who: 'James', text: '這是27號那天那個人出現的監視器畫面，其他的我就不知道了。' },
         { who: 'captain', text: '詹姆斯，到辦公室向我說明當晚的情況。' },
 		{ who: 'captain', text: '新人，如果你想知道監視器裡的人到底是誰，\n文件區裡有囚犯名籍冊，\n裡面會有囚犯的入監照和身分資料。' },
         { who: 'captain', text: '謝謝你幫我查出值班的人。' }
@@ -182,7 +182,7 @@
     else if (!suspect) extra('captain', '你在說什麼?請重新回答一次好嗎?');
     else if (suspect !== 'James') extra('captain', '這個答案不符合證詞。只有值班的人說謊，其餘四人都說真話，再核對一次。');
     else {
-      extra('captain', '確認了，13號是詹姆斯負責移交區。');
+      extra('captain', '確認了，27號是詹姆斯負責移交區。');
       state.datePhase = true;
       state.replyPending = true;
       state.pendingReplies = [{ who: 'captain', text: '你是不是還有問題想問詹姆斯？' }];
